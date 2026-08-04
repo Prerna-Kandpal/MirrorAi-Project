@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mirror AI - Mock Interview</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>??</text></svg>">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+  <style>
+    .mock-layout {
+      display: grid;
+      gap: 24px;
+      height: calc(100vh - 120px);
+    }
+    @media (min-width: 1024px) {
+      .mock-layout {
+        grid-template-columns: 4fr 6fr;
+      }
+    }
+
+    /* Left Sidebar */
+    .sidebar {
+      background: var(--bg-secondary);
+      border: 1.5px solid var(--border-color);
+      border-radius: 16px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      height: 100%;
+      overflow-y: auto;
+      box-shadow: var(--shadow-sm);
+    }
+    
+    .info-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    
+    .label {
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+
+    .value {
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    .progress-dots {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-color);
+    }
+    .dot.filled {
+      background: var(--accent-primary);
+      border-color: var(--accent-primary);
+      box-shadow: 0 0 8px rgba(14,143,99,0.4);
+    }
+    
+    .feedback-card {
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-color);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .feedback-item {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .feedback-item:last-child {
+      margin-bottom: 0;
+    }
+    .feedback-icon {
+      font-size: 16px;
+    }
+
+    /* Right Conversation Area */
+    .conversation-area {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      background: var(--bg-secondary);
+      border: 1.5px solid var(--border-color);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+    
+    .chat-header {
+      padding: 20px 24px;
+      border-bottom: 1.5px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: linear-gradient(135deg, rgba(14,143,99,0.06) 0%, rgba(14,143,99,0.03) 100%);
+    }
+    
+    .chat-body {
+      flex-grow: 1;
+      padding: 24px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    
+    .bubble {
+      max-width: 80%;
+      padding: 16px 20px;
+      border-radius: 16px;
+      font-size: 16px;
+      line-height: 1.5;
+    }
+    
+    .bubble-ai {
+      align-self: flex-start;
+      background: linear-gradient(135deg, rgba(76,86,214,0.08) 0%, rgba(76,86,214,0.04) 100%);
+      border: 1.5px solid rgba(76,86,214,0.2);
+      border-bottom-left-radius: 4px;
+      color: var(--text-primary);
+    }
+    
+    .bubble-user {
+      align-self: flex-end;
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-color);
+      color: var(--text-primary);
+      border-bottom-right-radius: 4px;
+    }
+    
+    .chat-footer {
+      padding: 24px;
+      border-top: 1.5px solid var(--border-color);
+      background: var(--bg-surface);
+    }
+    
+    .voice-active-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: linear-gradient(135deg, rgba(14,143,99,0.05) 0%, rgba(14,143,99,0.02) 100%);
+      border: 1.5px solid rgba(14,143,99,0.15);
+      border-radius: 12px;
+      padding: 16px 24px;
+      box-shadow: 0 4px 16px rgba(14,143,99,0.1);
+    }
+    
+    .waveform {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      height: 32px;
+    }
+    
+    .voice-controls {
+      display: flex;
+      gap: 12px;
+    }
+
+    #jd-input {
+      width: 100%; 
+      background: var(--bg-surface); 
+      color: var(--text-primary); 
+      border: 1.5px solid var(--border-color); 
+      border-radius: 8px; 
+      padding: 1rem; 
+      font-family: 'Inter', sans-serif;
+      margin-bottom: 16px;
+    }
+
+    /* Validation Error Styling */
+    .validation-error {
+      display: none;
+      margin-bottom: 14px;
+      padding: 12px 16px;
+      background: rgba(178, 58, 48, 0.08);
+      border: 1.5px solid rgba(178, 58, 48, 0.25);
+      border-radius: 10px;
+      color: var(--accent-danger);
+      font-size: 14px;
+      line-height: 1.5;
+      animation: shakeIn 0.4s ease;
+    }
+    .validation-error i {
+      margin-right: 6px;
+    }
+    .validation-error.show {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    @keyframes shakeIn {
+      0%   { transform: translateX(0); opacity: 0; }
+      20%  { transform: translateX(-8px); opacity: 1; }
+      40%  { transform: translateX(6px); }
+      60%  { transform: translateX(-4px); }
+      80%  { transform: translateX(2px); }
+      100% { transform: translateX(0); }
+    }
+    .input-error {
+      border-color: var(--accent-danger) !important;
+      box-shadow: 0 0 0 3px rgba(178, 58, 48, 0.1) !important;
+    }
+
+    /* Toast Notification */
+    .toast-container {
+      position: fixed;
+      top: 24px;
+      right: 24px;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .toast {
+      min-width: 300px;
+      max-width: 420px;
+      padding: 14px 20px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-family: 'Inter', sans-serif;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+      animation: slideIn 0.35s ease, fadeOut 0.35s ease 3.65s forwards;
+      backdrop-filter: blur(12px);
+    }
+    .toast-error {
+      background: rgba(178, 58, 48, 0.12);
+      border: 1.5px solid rgba(178, 58, 48, 0.3);
+      color: var(--accent-danger);
+    }
+    .toast-success {
+      background: rgba(14, 143, 99, 0.12);
+      border: 1.5px solid rgba(14, 143, 99, 0.3);
+      color: var(--accent-success);
+    }
+    @keyframes slideIn {
+      from { transform: translateX(100%); opacity: 0; }
+      to   { transform: translateX(0); opacity: 1; }
+    }
+    @keyframes fadeOut {
+      from { opacity: 1; transform: translateY(0); }
+      to   { opacity: 0; transform: translateY(-10px); }
+    }
+  </style>
+</head>
+<body style="display: none;">
+
+  <div class="container page-load">
+    <nav class="navbar" style="margin-bottom: 24px; padding: 12px 0;">
+      <a href="home.html" class="nav-brand" style="font-size: 20px;">
+        <i class="ti ti-arrow-left"></i> 🪞 Mirror AI
+      </a>
+      <div class="nav-actions">
+        <div class="badge badge-primary"><span class="online-dot" style="margin-right: 6px;"></span> Session Active (<span id="q-num">1</span>/12)</div>
+        <div class="avatar" id="logout-btn" style="cursor: pointer; margin-left: 12px;" title="Logout">
+          <i class="ti ti-logout" style="font-size: 20px;"></i>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Setup Section -->
+    <!-- Toast Container -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <div id="setup-section" class="card" style="margin-bottom: 2rem; max-width: 800px; margin: 0 auto;">
+      <h2 class="space-grotesk">Job Description</h2>
+      <p style="color: var(--text-muted); margin-bottom: 1rem;">Paste the job description here so AI can tailor the questions.</p>
+      <div id="jd-error" class="validation-error">
+        <i class="ti ti-alert-circle" style="font-size: 18px; margin-top: 1px;"></i>
+        <span id="jd-error-text"></span>
+      </div>
+      <textarea id="jd-input" rows="6" placeholder="e.g. We are looking for a Data Analyst with 2+ years of experience in SQL, Python, and data visualization tools like Tableau..."></textarea>
+      <div id="email-error" class="validation-error">
+        <i class="ti ti-alert-circle" style="font-size: 18px; margin-top: 1px;"></i>
+        <span id="email-error-text"></span>
+      </div>
+      <input type="email" id="email-input" placeholder="Your Email (to receive report)" style="width: 100%; background: var(--bg-surface); color: var(--text-primary); border: 1.5px solid var(--border-color); border-radius: 8px; padding: 1rem; font-family: 'Inter', sans-serif; margin-bottom: 16px;">
+      <button class="btn btn-primary" style="margin-top: 1rem;" onclick="startInterview()">Start Interview</button>
+    </div>
+
+    <!-- Interview Section -->
+    <div id="interview-section" class="mock-layout" style="display: none;">
+      <!-- Left Column -->
+      <div class="sidebar">
+        <h2 class="space-grotesk" style="font-size: 20px; border-bottom: 1px solid var(--border-color); padding-bottom: 16px;">Current Session</h2>
+        
+        <div class="info-group">
+          <span class="label">Role</span>
+          <span class="value" id="role-display">Loading...</span>
+        </div>
+        
+        <div class="info-group" style="margin-top: 8px;">
+          <span class="label" style="margin-bottom: 8px;">Progress</span>
+          <div class="progress-dots mono text-muted" id="progress-dots-container" style="flex-wrap: wrap;">
+            <!-- Filled dynamically -->
+            Q1 <div class="dot filled"></div>
+            Q2 <div class="dot"></div>
+            Q3 <div class="dot"></div>
+            Q4 <div class="dot"></div>
+            Q5 <div class="dot"></div>
+            Q6 <div class="dot"></div>
+            Q7 <div class="dot"></div>
+            Q8 <div class="dot"></div>
+            Q9 <div class="dot"></div>
+            Q10 <div class="dot"></div>
+            Q11 <div class="dot"></div>
+            Q12 <div class="dot"></div>
+          </div>
+        </div>
+        
+        <div class="info-group" style="margin-top: 16px;">
+          <button class="btn btn-danger" style="width: 100%; background: transparent; border: 1.5px solid var(--accent-danger); color: var(--accent-danger);" onclick="endInterviewEarly()" id="end-early-btn">Stop & End Interview</button>
+        </div>
+        
+        <!-- Feedback Section (Hidden Initially) -->
+        <div id="feedback-section" style="display: none;">
+          <div class="info-group" style="margin-top: 8px;">
+            <div class="flex justify-between items-center mb-2">
+              <span class="label">Current Score</span>
+              <span class="mono text-primary font-weight-bold" id="fb-score">.../10</span>
+            </div>
+            <div class="progress-track">
+              <div id="score-fill" class="progress-fill fill-high" style="width: 0%;"></div>
+            </div>
+          </div>
+          
+          <div class="info-group" style="margin-top: 16px;">
+            <span class="label" style="margin-bottom: 8px;">Last Feedback</span>
+            <div class="feedback-card">
+              <div class="feedback-item">
+                <span class="feedback-icon text-success">✅</span>
+                <div>
+                  <div class="text-primary font-weight-bold mb-2">Good</div>
+                  <div class="text-secondary text-sm" id="fb-good">...</div>
+                </div>
+              </div>
+              <div class="feedback-item">
+                <span class="feedback-icon text-danger">❌</span>
+                <div>
+                  <div class="text-primary font-weight-bold mb-2">Missing</div>
+                  <div class="text-secondary text-sm" id="fb-missing">...</div>
+                </div>
+              </div>
+              <div class="feedback-item">
+                <span class="feedback-icon text-accent">💡</span>
+                <div>
+                  <div class="text-primary font-weight-bold mb-2">Suggestion</div>
+                  <div class="text-secondary text-sm" id="fb-suggestion">...</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <button class="btn btn-primary" style="margin-top: 1rem; width: 100%;" onclick="nextQuestion()">Next Question &rarr;</button>
+        </div>
+      </div>
+
+      <!-- Right Column -->
+      <div class="conversation-area">
+        <div class="chat-header">
+          🤖 <span class="space-grotesk font-weight-bold" style="font-size: 18px;">AI Interviewer</span>
+        </div>
+        
+        <div class="chat-body">
+          <div class="bubble bubble-ai" id="ai-question">
+            Generating first question based on JD...
+          </div>
+          <div class="bubble bubble-user" id="user-answer" style="color: var(--text-muted); font-style: italic;">
+            Click the mic to start speaking...
+          </div>
+        </div>
+        
+        <div class="chat-footer">
+          <div class="voice-active-bar glow-primary">
+            <div class="flex items-center gap-4">
+              <div class="avatar" style="background: var(--grad-primary); color: white; width: 48px; height: 48px;">
+                <i class="ti ti-microphone" style="font-size: 24px;"></i>
+              </div>
+              <div>
+                <div class="text-primary space-grotesk" style="font-size: 16px; margin-bottom: 4px;" id="recording-status">Waiting...</div>
+                <div class="waveform" id="waveform-visuals" style="opacity: 0.3;">
+                  <div class="wave-bar"></div>
+                  <div class="wave-bar"></div>
+                  <div class="wave-bar"></div>
+                  <div class="wave-bar"></div>
+                  <div class="wave-bar"></div>
+                  <div class="wave-bar"></div>
+                  <div class="wave-bar"></div>
+                </div>
+              </div>
+            </div>
+            <div class="voice-controls">
+              <button id="mic-btn" class="btn btn-danger" style="padding: 8px 16px; font-size: 14px;" onclick="toggleMic()">🎤 Start Recording</button>
+              <button class="btn btn-primary" style="padding: 8px 16px; font-size: 14px;" onclick="submitAnswer()">Submit Answer</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="mobile-nav">
+    <a href="home.html"><i class="ti ti-home" style="font-size: 24px;"></i> Home</a>
+    <a href="mock.html" class="active"><i class="ti ti-robot" style="font-size: 24px;"></i> AI Mock</a>
+    <a href="peer.html"><i class="ti ti-users" style="font-size: 24px;"></i> Peer</a>
+    <a href="dashboard.html"><i class="ti ti-layout-dashboard" style="font-size: 24px;"></i> Dash</a>
+    <a href="#" id="mobile-logout-btn"><i class="ti ti-logout" style="font-size: 24px;"></i> Logout</a>
+  </div>
+
+  <script type="module">
+    import { auth, db, collection, addDoc, onAuthStateChanged, signOut } from './firebase-config.js';
+    
+    let currentUser = null;
+    onAuthStateChanged(auth, (user) => {
+      if (!user) {
+        window.location.href = 'index.html';
+      } else {
+        document.body.style.display = 'block';
+        currentUser = user;
+      }
+    });
+
+    const handleLogout = async (e) => {
+      e.preventDefault();
+      if (confirm("Are you sure you want to logout? \nClick OK to logout, or Cancel to stay.")) {
+        await signOut(auth);
+      }
+    };
+    document.getElementById('logout-btn')?.addEventListener('click', handleLogout);
+    document.getElementById('mobile-logout-btn')?.addEventListener('click', handleLogout);
+
+    let currentQuestion = 1;
+    let conversationHistory = [];
+    let isRecording = false;
+    let mediaRecorder;
+    let audioChunks = [];
+    let currentAudioBlob = null;
+    let questionScores = []; // Track per-question data: { question, answer, score, good, missing }
+    
+    // Live speech recognition for real-time transcript display
+    let recognition = null;
+    let liveTranscript = '';
+    if ('SpeechRecognition' in window || 'webkitSpeechRecognition' in window) {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      recognition = new SR();
+      recognition.continuous = true;
+      recognition.interimResults = true;
+      recognition.lang = 'en-IN';
+      recognition.onresult = (event) => {
+        let interim = '';
+        let final = '';
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          if (event.results[i].isFinal) final += event.results[i][0].transcript;
+          else interim += event.results[i][0].transcript;
+        }
+        liveTranscript += final;
+        const ansDiv = document.getElementById('user-answer');
+        ansDiv.innerText = (liveTranscript + interim) || '(Listening...)';
+        ansDiv.style.color = 'var(--text-primary)';
+        ansDiv.style.fontStyle = 'normal';
+      };
+    }
+
+    // Request Audio Permissions upfront or initialize
+    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+      navigator.mediaDevices.getUserMedia({ audio: true })
+        .then(stream => {
+          mediaRecorder = new MediaRecorder(stream);
+          
+          mediaRecorder.ondataavailable = event => {
+            if (event.data.size > 0) {
+              audioChunks.push(event.data);
+            }
+          };
+          
+          mediaRecorder.onstop = () => {
+            currentAudioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+            audioChunks = [];
+            // If we got a live transcript, keep it displayed; otherwise show placeholder
+            const ansDiv = document.getElementById('user-answer');
+            if (!liveTranscript.trim()) {
+              ansDiv.innerText = "(Audio recorded — transcript will appear after submit)";
+              ansDiv.style.color = 'var(--text-muted)';
+            }
+          };
+        })
+        .catch(err => {
+          console.error("Microphone access denied:", err);
+          alert("Microphone access is required for the mock interview.");
+        });
+    } else {
+      alert("Your browser does not support audio recording.");
+    }
+
+    function speakText(text) {
+      if ('speechSynthesis' in window) {
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = 'en-IN';
+        window.speechSynthesis.speak(utterance);
+      }
+    }
+
+    // ── Toast Notification Helper ──
+    function showToast(message, type = 'error') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = `toast toast-${type}`;
+      const icon = type === 'error' ? '⚠️' : '✅';
+      toast.innerHTML = `${icon} <span>${message}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => toast.remove(), 4000);
+    }
+
+    // ── JD Validation ──
+    function validateJD(jdText) {
+      const jd = jdText.trim();
+      const jdInput = document.getElementById('jd-input');
+      const jdError = document.getElementById('jd-error');
+      const jdErrorText = document.getElementById('jd-error-text');
+
+      // Clear previous errors
+      jdInput.classList.remove('input-error');
+      jdError.classList.remove('show');
+
+      if (!jd) {
+        jdErrorText.textContent = 'Please paste a Job Description before starting the interview.';
+        jdError.classList.add('show');
+        jdInput.classList.add('input-error');
+        return false;
+      }
+
+      if (jd.length < 30) {
+        jdErrorText.textContent = 'This doesn\'t look like a valid Job Description. Please paste a complete JD with role details, required skills, and qualifications (at least 30 characters).';
+        jdError.classList.add('show');
+        jdInput.classList.add('input-error');
+        return false;
+      }
+
+      // Check for job-related keywords
+      const jobKeywords = [
+        'experience', 'skills', 'role', 'responsibilities', 'qualifications',
+        'requirements', 'developer', 'engineer', 'analyst', 'manager',
+        'proficient', 'knowledge', 'team', 'work', 'design', 'develop',
+        'build', 'manage', 'years', 'degree', 'python', 'java', 'sql',
+        'javascript', 'react', 'node', 'data', 'cloud', 'aws', 'machine learning',
+        'salary', 'company', 'hiring', 'position', 'candidate', 'intern',
+        'full-time', 'part-time', 'remote', 'hybrid', 'onsite', 'looking for',
+        'seeking', 'apply', 'job', 'opportunity', 'software', 'frontend',
+        'backend', 'fullstack', 'devops', 'testing', 'qa', 'product',
+        'marketing', 'sales', 'support', 'customer', 'communication',
+        'problem solving', 'leadership', 'agile', 'scrum'
+      ];
+      const lowerJD = jd.toLowerCase();
+      const matchedKeywords = jobKeywords.filter(kw => lowerJD.includes(kw));
+
+      if (matchedKeywords.length < 2) {
+        jdErrorText.textContent = 'This doesn\'t appear to be a valid Job Description. A proper JD should include details like the role name, required skills, experience, and responsibilities. Please paste an actual JD.';
+        jdError.classList.add('show');
+        jdInput.classList.add('input-error');
+        return false;
+      }
+
+      return true;
+    }
+
+    // ── Email Validation ──
+    function validateEmail(emailText) {
+      const email = emailText.trim();
+      const emailInput = document.getElementById('email-input');
+      const emailError = document.getElementById('email-error');
+      const emailErrorText = document.getElementById('email-error-text');
+
+      // Clear previous errors
+      emailInput.classList.remove('input-error');
+      emailError.classList.remove('show');
+
+      if (!email) {
+        emailErrorText.textContent = 'Please enter your email address to receive the interview report.';
+        emailError.classList.add('show');
+        emailInput.classList.add('input-error');
+        return false;
+      }
+
+      const emailRegex = /^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}$/;
+      if (!emailRegex.test(email)) {
+        emailErrorText.textContent = 'Please enter a valid email address (e.g. name@example.com).';
+        emailError.classList.add('show');
+        emailInput.classList.add('input-error');
+        return false;
+      }
+
+      return true;
+    }
+
+    // Clear errors on input
+    document.getElementById('jd-input').addEventListener('input', () => {
+      document.getElementById('jd-input').classList.remove('input-error');
+      document.getElementById('jd-error').classList.remove('show');
+    });
+    document.getElementById('email-input').addEventListener('input', () => {
+      document.getElementById('email-input').classList.remove('input-error');
+      document.getElementById('email-error').classList.remove('show');
+    });
+
+    async function startInterview() {
+      const jd = document.getElementById('jd-input').value;
+      const email = document.getElementById('email-input').value;
+
+      const jdValid = validateJD(jd);
+      const emailValid = validateEmail(email);
+
+      if (!jdValid || !emailValid) {
+        showToast('Please fix the errors above before starting.', 'error');
+        return;
+      }
+      
+      document.getElementById('setup-section').style.display = 'none';
+      document.getElementById('interview-section').style.display = 'grid'; // .mock-layout is a grid
+      document.getElementById('role-display').innerText = jd.substring(0, 30) + '...';
+      document.getElementById('ai-question').innerText = "Loading first question...";
+      
+      try {
+        const response = await fetch('https://3.87.145.119.nip.io/start-interview', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ jd: jd, email: email })
+        });
+        const data = await response.json();
+        if (data.error) throw new Error(data.error);
+        
+        document.getElementById('ai-question').innerText = data.question;
+        conversationHistory.push({ role: "assistant", content: data.question });
+        speakText(data.question);
+      } catch (err) {
+        console.error(err);
+        document.getElementById('ai-question').innerText = "Error loading question.";
+        showToast('Failed to start interview. Please try again.', 'error');
+      }
+    }
+
+    function toggleMic() {
+      if (!mediaRecorder) {
+        alert("Microphone is not initialized.");
+        return;
+      }
+      
+      const btn = document.getElementById('mic-btn');
+      const statusText = document.getElementById('recording-status');
+      const waveform = document.getElementById('waveform-visuals');
+      isRecording = !isRecording;
+      
+      if(isRecording) {
+        btn.innerText = "🛑 Stop Recording";
+        btn.classList.remove('btn-danger');
+        btn.classList.add('btn-secondary');
+        statusText.innerText = "Listening...";
+        waveform.style.opacity = "1";
+        liveTranscript = ''; // Reset live transcript for new recording
+        document.getElementById('user-answer').innerText = "(Listening... speak now)";
+        document.getElementById('user-answer').style.color = 'var(--text-muted)';
+        document.getElementById('user-answer').style.fontStyle = 'italic';
+        audioChunks = [];
+        mediaRecorder.start();
+        if (recognition) recognition.start(); // Start live transcript
+      } else {
+        btn.innerText = "🎤 Start Recording";
+        btn.classList.remove('btn-secondary');
+        btn.classList.add('btn-danger');
+        statusText.innerText = "Waiting...";
+        waveform.style.opacity = "0.3";
+        if (recognition) recognition.stop(); // Stop live transcript
+        mediaRecorder.stop();
+      }
+    }
+
+    async function submitAnswer() {
+      if(isRecording) toggleMic(); 
+      
+      if (!currentAudioBlob) {
+        alert("Please record an answer first.");
+        return;
+      }
+      
+      document.getElementById('feedback-section').style.display = 'block';
+      document.getElementById('fb-good').innerText = "Loading...";
+      document.getElementById('fb-missing').innerText = "Loading...";
+      document.getElementById('fb-suggestion').innerText = "Loading...";
+      document.getElementById('fb-score').innerText = ".../10";
+      document.getElementById('score-fill').style.width = "0%";
+      
+      try {
+        const jd = document.getElementById('jd-input').value;
+        const email = document.getElementById('email-input').value;
+        
+        // Capture blob and reset BEFORE async call
+        const audioBlobToSend = currentAudioBlob;
+        currentAudioBlob = null;
+
+        const formData = new FormData();
+        formData.append("jd", jd);
+        formData.append("email", email);
+        formData.append("audio", audioBlobToSend, "answer.webm");
+        formData.append("question_number", currentQuestion + 1);
+        // Send history WITHOUT the current answer — it's sent as audio above
+        formData.append("history", JSON.stringify(conversationHistory));
+        
+        const response = await fetch('https://3.87.145.119.nip.io/submit-answer', {
+          method: 'POST',
+          body: formData
+        });
+        const data = await response.json();
+        
+        if (data.error) throw new Error(data.error);
+        
+        if (data.transcript) {
+          document.getElementById('user-answer').innerText = data.transcript;
+          // Now push the real transcript into history AFTER we have it
+          conversationHistory.push({ role: "user", content: data.transcript });
+        } else {
+          conversationHistory.push({ role: "user", content: "(No transcript)" });
+        }
+        
+        document.getElementById('fb-score').innerText = data.score + "/10";
+        document.getElementById('score-fill').style.width = (data.score * 10) + "%";
+        document.getElementById('fb-good').innerText = data.good;
+        document.getElementById('fb-missing').innerText = data.missing;
+        document.getElementById('fb-suggestion').innerText = data.suggestion;
+        
+        // Track question-wise score
+        const lastQuestion = conversationHistory.filter(h => h.role === 'assistant').slice(-1)[0];
+        questionScores.push({
+          qNum: currentQuestion,
+          question: lastQuestion ? lastQuestion.content : `Question ${currentQuestion}`,
+          answer: data.transcript || '(No transcript)',
+          score: data.score || 0,
+          good: data.good || '',
+          missing: data.missing || ''
+        });
+        
+        window.nextQuestionText = data.next_question;
+        
+      } catch (err) {
+        console.error(err);
+        document.getElementById('fb-good').innerText = "Error getting feedback.";
+      }
+    }
+
+    async function finishInterviewProcess() {
+        try {
+          const jd = document.getElementById('jd-input').value;
+          const email = document.getElementById('email-input').value;
+          
+          const formData = new FormData();
+          formData.append("jd", jd);
+          formData.append("email", email);
+          formData.append("question_number", 13);
+          formData.append("history", JSON.stringify(conversationHistory));
+          
+          const response = await fetch('https://3.87.145.119.nip.io/end-interview', {
+            method: 'POST',
+            body: formData
+          });
+          const data = await response.json();
+          console.log('Final report from backend:', data);
+          
+          if(currentUser) {
+            const docData = {
+              userId: currentUser.uid,
+              role: jd.substring(0, 30) + '...', 
+              jd_text: jd,
+              date: new Date().toISOString(),
+              overall_score: data.overall_score || 0,
+              strongest_answer: data.strongest_answer || 'N/A',
+              weakest_area: data.weakest_area || 'N/A',
+              tips: data.tips || [],
+              question_scores: questionScores
+            };
+            console.log('Saving to Firestore:', docData);
+            const docRef = await addDoc(collection(db, 'interviews'), docData);
+            console.log('Saved with doc ID:', docRef.id);
+          } else {
+            console.warn('No currentUser — cannot save to Firestore');
+          }
+          
+          alert("Interview Complete! Final report saved. Redirecting to Dashboard.");
+          window.location.href = 'dashboard.html';
+        } catch (error) {
+          console.error("Error saving final report:", error);
+          alert("Error saving report: " + error.message);
+        }
+    }
+
+    async function endInterviewEarly() {
+      if(!confirm("Are you sure you want to end the interview early?")) return;
+      
+      const btn = document.getElementById('end-early-btn');
+      btn.innerText = "Generating report...";
+      btn.disabled = true;
+      document.getElementById('ai-question').innerText = "Generating final report... please wait.";
+      
+      // Use setTimeout to release the UI thread before the heavy async call (fixes INP)
+      setTimeout(() => finishInterviewProcess(), 50);
+    }
+
+    async function nextQuestion() {
+      document.getElementById('feedback-section').style.display = 'none';
+      document.getElementById('user-answer').innerText = "Click the mic to start speaking...";
+      document.getElementById('user-answer').style.color = 'var(--text-muted)';
+      document.getElementById('user-answer').style.fontStyle = 'italic';
+      
+      if(currentQuestion >= 12) {
+        document.getElementById('ai-question').innerText = "Generating final report... please wait.";
+        await finishInterviewProcess();
+      } else {
+        currentQuestion++;
+        document.getElementById('q-num').innerText = currentQuestion;
+        
+        // Update dots
+        let dotsHtml = '';
+        for(let i=1; i<=12; i++) {
+          dotsHtml += `Q${i} <div class="dot ${i <= currentQuestion ? 'filled' : ''}"></div> `;
+        }
+        document.getElementById('progress-dots-container').innerHTML = dotsHtml;
+        
+        const qText = window.nextQuestionText;
+        document.getElementById('ai-question').innerText = qText;
+        conversationHistory.push({ role: "assistant", content: qText });
+        speakText(qText);
+      }
+    }
+    
+    window.startInterview = startInterview;
+    window.toggleMic = toggleMic;
+    window.submitAnswer = submitAnswer;
+    window.nextQuestion = nextQuestion;
+    window.endInterviewEarly = endInterviewEarly;
+  </script>
+</body>
+</html>
